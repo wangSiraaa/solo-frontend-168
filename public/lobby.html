@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排演评议室 · 大厅</title>
+<style>
+  :root {
+    --ink: #1c1f24; --muted: #6b7280; --line: #e3e6ea;
+    --bg: #f7f8fa; --card: #ffffff; --accent: #7a4bd0; --accent-2: #b98ce8;
+    --ok: #1f9d55; --warn: #b45309; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #efe7fb 0%, var(--bg) 55%);
+    color: var(--ink); min-height: 100vh;
+  }
+  .hall { max-width: 720px; margin: 0 auto; padding: 64px 24px 48px; }
+  .curtain {
+    height: 10px; border-radius: 10px;
+    background: repeating-linear-gradient(90deg, var(--accent) 0 18px, var(--accent-2) 18px 36px);
+    opacity: .8; margin-bottom: 28px;
+  }
+  h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: .5px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; box-shadow: 0 8px 30px rgba(28,31,36,.05);
+  }
+  .door {
+    display: flex; align-items: center; gap: 18px; padding: 20px;
+    border: 1px dashed var(--line); border-radius: 14px; margin-top: 18px;
+    transition: border-color .2s, background .2s;
+  }
+  .door.open { border-color: var(--accent); background: #fbf7ff; }
+  .door .lamp {
+    width: 16px; height: 16px; border-radius: 50%; background: #d1d5db; flex: 0 0 auto;
+    box-shadow: 0 0 0 0 rgba(122,75,208,.4); transition: all .3s;
+  }
+  .door.open .lamp { background: var(--ok); box-shadow: 0 0 0 6px rgba(31,157,85,.15); }
+  .door .txt { flex: 1; }
+  .door .txt b { display: block; margin-bottom: 2px; }
+  .door .txt span { color: var(--muted); font-size: 13px; }
+  button {
+    font: inherit; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer;
+    background: var(--accent); color: #fff; font-weight: 600; transition: filter .15s, opacity .15s;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.06); }
+  button:disabled { opacity: .5; cursor: default; }
+  a.enter {
+    display: inline-block; text-decoration: none; padding: 11px 18px; border-radius: 10px;
+    background: var(--ok); color: #fff; font-weight: 600;
+  }
+  .waiting { margin-top: 18px; font-size: 13px; color: var(--muted); min-height: 20px; }
+  .hint { margin-top: 26px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  code { background: #f1edf8; padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <main class="hall">
+    <div class="curtain"></div>
+    <h1>排演评议室 · 大厅</h1>
+    <p class="sub">投票入口开启前，这里只展示大厅页。评议程序此时尚未下发。</p>
+
+    <section class="card">
+      <div class="door" id="door">
+        <span class="lamp" id="lamp"></span>
+        <div class="txt">
+          <b id="door-title">投票入口</b>
+          <span id="door-state">正在确认入口状态…</span>
+        </div>
+        <button id="openBtn" hidden>开启入口</button>
+        <a class="enter" id="enterLink" href="/" hidden>进入评议室</a>
+      </div>
+      <div class="waiting" id="waiting"></div>
+    </section>
+
+    <p class="hint">
+      大厅会持续探测投票入口。入口开启后，程序设计才随评议页一起下发；
+      在大厅等待期间不下载任何评议代码。入口开放后，同一版本的对照页会使用缓存，
+      再次进入时正文零重传。
+    </p>
+  </main>
+
+<script>
+(function () {
+  var door = document.getElementById('door');
+  var lamp = document.getElementById('lamp');
+  var state = document.getElementById('door-state');
+  var title = document.getElementById('door-title');
+  var waiting = document.getElementById('waiting');
+  var enterLink = document.getElementById('enterLink');
+  var openBtn = document.getElementById('openBtn');
+  var started = Date.now();
+  var polls = 0;
+
+  function tick() {
+    polls++;
+    waiting.textContent = '已在大厅等待 ' + ((Date.now() - started) / 1000).toFixed(1) + ' 秒 · 探测 ' + polls + ' 次';
+  }
+  var t = setInterval(tick, 250);
+
+  function markOpen() {
+    clearInterval(t);
+    door.classList.add('open');
+    title.textContent = '投票入口已开启';
+    state.textContent = '可以进入评议室；此时才会下载评议程序。';
+    enterLink.hidden = false;
+    openBtn.hidden = true;
+    waiting.textContent = '入口可用，评议程序待命。';
+  }
+
+  function poll() {
+    fetch('/api/status', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (s) {
+        if (s.entranceOpen) { markOpen(); return; }
+        // The teacher-side "open" button is only a local convenience.
+        openBtn.hidden = false;
+        setTimeout(poll, 700);
+      })
+      .catch(function () { setTimeout(poll, 1200); });
+  }
+
+  openBtn.addEventListener('click', function () {
+    openBtn.disabled = true;
+    fetch('/api/open', { method: 'POST' })
+      .then(function () { markOpen(); })
+      .catch(function () { openBtn.disabled = false; });
+  });
+
+  poll();
+})();
+</script>
+</body>
+</html>

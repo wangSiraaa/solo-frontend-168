@@ -1,0 +1,26 @@
+{
+  "name": "rehearsal-review-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "排演评议室 — pairwise lead-dancer selection, floor booking, and performance budget checks",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "setup:browser": "bash scripts/setup-browser.sh",
+    "prestart": "npm run build",
+    "start": "node server.js",
+    "pretest": "npm run build",
+    "test": "node tests/model.test.js && node tests/booking.test.js && node tests/verify.test.js && node tests/server.test.js && node tests/latency.test.js && node --expose-gc tests/heap.test.js",
+    "test:model": "node tests/model.test.js",
+    "test:booking": "node tests/booking.test.js",
+    "test:verify": "node tests/verify.test.js",
+    "test:server": "node tests/server.test.js",
+    "test:latency": "node tests/latency.test.js",
+    "test:heap": "node --expose-gc tests/heap.test.js",
+    "test:e2e": "npm run build && node tests/e2e.test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "terser": "^5.51.4"
+  }
+}

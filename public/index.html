@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排演评议室</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <h1>排演评议室</h1>
+    <span class="tag">领舞走位遴选 · 逐对多数</span>
+  </div>
+  <div class="mode-switch" role="group" aria-label="计票方式">
+    <button id="modeFlush" class="active" data-mode="flush">封票排齐（周计一次）</button>
+    <button id="modeLive" data-mode="live">随排随评（先看先算）</button>
+  </div>
+  <span class="clock" id="latency">—</span>
+</header>
+
+<main class="layout">
+  <section class="col main-col">
+    <div class="card">
+      <div class="card-head">
+        <h2>评议总览</h2>
+        <div class="stat-row">
+          <span class="stat"><b id="sumTotal">0</b><small>选票</small></span>
+          <span class="stat"><b id="sumBlank">0</b><small>空票</small></span>
+          <span class="stat"><b id="sumPairs">0</b><small>比较组</small></span>
+          <span class="stat wide"><b id="sumCleared">—</b><small>取得资格</small></span>
+        </div>
+      </div>
+      <p class="mode-note" id="modeNote"></p>
+      <div class="actions">
+        <button id="seal" class="ghost">封票并排齐</button>
+        <button id="recount" class="ghost">重新计票</button>
+        <button id="amend" class="ghost">改一位老师的选票</button>
+        <button id="resetBallots" class="ghost">还原模拟选票</button>
+      </div>
+      <p class="ballot-note" id="ballotNote"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>胜负对照表</h2>
+        <span class="muted small" id="pairCount">—</span>
+      </div>
+      <div class="legend">
+        <span class="chip cleared">取得资格</span>
+        <span class="chip unresolved">并列未分</span>
+        <span class="chip cycle">循环持平</span>
+        <span class="chip out">落选</span>
+      </div>
+      <div class="table-wrap">
+        <table class="pairs">
+          <thead>
+            <tr>
+              <th>走位 A</th><th>走位 B</th>
+              <th>A胜 / B胜</th><th>并列</th><th>差值</th><th>判定</th>
+            </tr>
+          </thead>
+          <tbody id="pairBody"></tbody>
+        </table>
+      </div>
+      <p class="foot-note">只有 A、B 同在一张票且被分出先后，这一票才计入两者胜负；严格多数（胜 &gt; 负）才算占优。</p>
+    </div>
+  </section>
+
+  <section class="col side-col">
+    <div class="card">
+      <div class="card-head"><h2>当前状态</h2></div>
+      <div class="chips" id="statusChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>场地预订</h2>
+        <span class="muted small">场务</span>
+      </div>
+      <div class="book-controls">
+        <label class="field">
+          <span>走位</span>
+          <select id="bookPiece">
+            <option value="P0">P0</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+            <option value="P3">P3</option>
+            <option value="P4">P4</option>
+            <option value="P5">P5</option>
+            <option value="P6">P6</option>
+            <option value="P7">P7</option>
+          </select>
+        </label>
+        <button id="bookBtn">预订 09:00–10:00</button>
+      </div>
+      <div class="floors" id="floorList"></div>
+      <p class="foot-note">只有取得资格的走位才能预订；地板打蜡时同一申请会被退回，可改订隔壁空地板。</p>
+      <div class="bookings" id="bookingList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>计票开销</h2></div>
+      <dl class="metrics">
+        <div><dt>本次查看耗时</dt><dd id="latency2">—</dd></div>
+        <div><dt>封票排齐 · 比较</dt><dd id="cmpFlush">0</dd></div>
+        <div><dt>随排随评 · 比较</dt><dd id="cmpLive">0</dd></div>
+        <div><dt>当前模式累计</dt><dd id="modeCmp">0</dd></div>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>对照存档</h2><span class="muted small">可还原当时输赢</span></div>
+      <div class="archive" id="archiveList"></div>
+      <p class="foot-note">每次计票都会把当时的成对胜负冻结为一个版本；选中版本会把对照表切换回那一刻的输赢。</p>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="/app.bundle.js"></script>
+</body>
+</html>
